@@ -1,0 +1,88 @@
+import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom'
+import { QueryProvider } from '@/lib/queryProvider'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { useAuth } from '@/hooks/useAuth'
+
+import Home from '@/pages/Home'
+import Login from '@/pages/Login'
+import Register from '@/pages/Register'
+import RoutesPage from '@/pages/Routes'
+import RouteDetail from '@/pages/RouteDetail'
+import ActiveRun from '@/pages/ActiveRun'
+import Challenges from '@/pages/Challenges'
+import Profile from '@/pages/Profile'
+import RunHistory from '@/pages/RunHistory'
+
+function AppLayout() {
+  const { user, isLoading } = useAuth()
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <Routes>
+        <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+        <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/percorsi" element={<RoutesPage />} />
+          <Route path="/percorsi/:id" element={<RouteDetail />} />
+          <Route path="/corsa/:routeId" element={<ActiveRun />} />
+          <Route path="/sfide" element={<Challenges />} />
+          <Route path="/profilo" element={<Profile />} />
+          <Route path="/storico" element={<RunHistory />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+
+      {user && (
+        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+          <div className="flex justify-around items-center h-16 max-w-lg mx-auto">
+            <NavLink to="/" className={({ isActive }) =>
+              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+            }>
+              <span className="text-xl mb-0.5">🗺️</span>
+              Mappa
+            </NavLink>
+            <NavLink to="/percorsi" className={({ isActive }) =>
+              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+            }>
+              <span className="text-xl mb-0.5">🏃</span>
+              Percorsi
+            </NavLink>
+            <NavLink to="/sfide" className={({ isActive }) =>
+              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+            }>
+              <span className="text-xl mb-0.5">🏆</span>
+              Sfide
+            </NavLink>
+            <NavLink to="/profilo" className={({ isActive }) =>
+              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+            }>
+              <span className="text-xl mb-0.5">👤</span>
+              Profilo
+            </NavLink>
+          </div>
+        </nav>
+      )}
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <QueryProvider>
+      <BrowserRouter>
+        <AppLayout />
+      </BrowserRouter>
+    </QueryProvider>
+  )
+}
