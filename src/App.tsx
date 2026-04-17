@@ -12,6 +12,7 @@ import ActiveRun from '@/pages/ActiveRun'
 import Challenges from '@/pages/Challenges'
 import Profile from '@/pages/Profile'
 import RunHistory from '@/pages/RunHistory'
+import MapPage from '@/pages/MapPage'
 
 function AppLayout() {
   const { user, isLoading } = useAuth()
@@ -40,6 +41,7 @@ function AppLayout() {
           <Route path="/storico" element={<RunHistory />} />
         </Route>
 
+        <Route path="/map" element={<MapPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
