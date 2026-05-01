@@ -1,7 +1,8 @@
-import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, NavLink, Navigate, useParams, useNavigate } from 'react-router-dom'
 import { QueryProvider } from '@/lib/queryProvider'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { useAuth } from '@/hooks/useAuth'
+import { useFetchPercorsi } from '@/hooks/useFetchPercorsi'
 
 import Home from '@/pages/Home'
 import Login from '@/pages/Login'
@@ -13,6 +14,25 @@ import Challenges from '@/pages/Challenges'
 import Profile from '@/pages/Profile'
 import RunHistory from '@/pages/RunHistory'
 import MapPage from '@/pages/MapPage'
+
+function ActiveRunPage() {
+  const { routeId } = useParams<{ routeId: string }>()
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const { data: routes } = useFetchPercorsi()
+  const route = routes?.find((r) => r.id === routeId)
+
+  if (!route || !user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
+      </div>
+    )
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return <ActiveRun route={route as any} userId={user.id} onFinish={() => navigate('/')} />
+}
 
 function AppLayout() {
   const { user, isLoading } = useAuth()
@@ -35,7 +55,7 @@ function AppLayout() {
           <Route path="/" element={<Home />} />
           <Route path="/percorsi" element={<RoutesPage />} />
           <Route path="/percorsi/:id" element={<RouteDetail />} />
-          <Route path="/corsa/:routeId" element={<ActiveRun />} />
+          <Route path="/corsa/:routeId" element={<ActiveRunPage />} />
           <Route path="/sfide" element={<Challenges />} />
           <Route path="/profilo" element={<Profile />} />
           <Route path="/storico" element={<RunHistory />} />

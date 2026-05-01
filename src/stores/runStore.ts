@@ -1,64 +1,112 @@
-import { create } from 'zustand'
+// src/stores/runStore.ts
+// Store Zustand per la corsa attiva. Centralizza i dati condivisi
+// tra mappa, statistiche, timer e tendina riepilogo
+// (cfr. Documentazione Tecnica § 4 Zustand: "Più semplice e leggero di Redux").
+
+import { create } from 'zustand';
+import type { GpsPoint, RunStatus } from '../types/run';
+import type { Route } from '../types/route';
 
 interface RunState {
-  isRunning: boolean
-  routeId: string | null
-  startTime: number | null
-  elapsedSeconds: number
-  distanceKm: number
-  currentPace: number
-  currentSpeed: number
-  positions: [number, number][]
-  startRun: (routeId: string) => void
-  updatePosition: (lat: number, lng: number) => void
-  updateStats: (distance: number, pace: number, speed: number) => void
-  tick: () => void
-  stopRun: () => void
-  reset: () => void
+  // -------- Dati della corsa in corso --------
+  status: RunStatus;
+  route: Route | null;
+  track: GpsPoint[];
+  /** epoch ms — momento in cui è stato premuto Inizia */
+  startedAt: number | null;
+  /** ms accumulati prima dell'ultimo resume (per gestire pause) */
+  accumulatedMs: number;
+  /** epoch ms dell'ultimo resume (per calcolare i ms correnti) */
+  resumedAt: number | null;
+  /** flag UI per mostrare l'avviso "fuori percorso" */
+  isOffRoute: boolean;
+
+  // -------- Azioni --------
+  startRun: (route: Route) => void;
+  pauseRun: () => void;
+  resumeRun: () => void;
+  finishRun: () => void;
+  resetRun: () => void;
+  addPoint: (point: GpsPoint) => void;
+  setOffRoute: (off: boolean) => void;
+
+  // -------- Selettori derivati --------
+  /** Durata totale della corsa in secondi (gestendo le pause). */
+  getDurationSeconds: () => number;
 }
 
 export const useRunStore = create<RunState>((set, get) => ({
-  isRunning: false,
-  routeId: null,
-  startTime: null,
-  elapsedSeconds: 0,
-  distanceKm: 0,
-  currentPace: 0,
-  currentSpeed: 0,
-  positions: [],
-  startRun: (routeId) =>
+  status: 'idle',
+  route: null,
+  track: [],
+  startedAt: null,
+  accumulatedMs: 0,
+  resumedAt: null,
+  isOffRoute: false,
+
+  startRun: (route) => {
+    const now = Date.now();
     set({
-      isRunning: true,
-      routeId,
-      startTime: Date.now(),
-      elapsedSeconds: 0,
-      distanceKm: 0,
-      currentPace: 0,
-      currentSpeed: 0,
-      positions: [],
-    }),
-  updatePosition: (lat, lng) =>
-    set((state) => ({
-      positions: [...state.positions, [lat, lng]],
-    })),
-  updateStats: (distance, pace, speed) =>
-    set({ distanceKm: distance, currentPace: pace, currentSpeed: speed }),
-  tick: () => {
-    const { startTime } = get()
-    if (startTime) {
-      set({ elapsedSeconds: Math.floor((Date.now() - startTime) / 1000) })
-    }
+      status: 'running',
+      route,
+      track: [],
+      startedAt: now,
+      accumulatedMs: 0,
+      resumedAt: now,
+      isOffRoute: false,
+    });
   },
-  stopRun: () => set({ isRunning: false }),
-  reset: () =>
+
+  pauseRun: () => {
+    const { status, resumedAt, accumulatedMs } = get();
+    if (status !== 'running' || resumedAt === null) return;
+    const delta = Date.now() - resumedAt;
     set({
-      isRunning: false,
-      routeId: null,
-      startTime: null,
-      elapsedSeconds: 0,
-      distanceKm: 0,
-      currentPace: 0,
-      currentSpeed: 0,
-      positions: [],
-    }),
-}))
+      status: 'paused',
+      accumulatedMs: accumulatedMs + delta,
+      resumedAt: null,
+    });
+  },
+
+  resumeRun: () => {
+    if (get().status !== 'paused') return;
+    set({ status: 'running', resumedAt: Date.now() });
+  },
+
+  finishRun: () => {
+    const { status, resumedAt, accumulatedMs } = get();
+    if (status === 'completed' || status === 'idle') return;
+    const delta = status === 'running' && resumedAt ? Date.now() - resumedAt : 0;
+    set({
+      status: 'completed',
+      accumulatedMs: accumulatedMs + delta,
+      resumedAt: null,
+    });
+  },
+
+  resetRun: () => {
+    set({
+      status: 'idle',
+      route: null,
+      track: [],
+      startedAt: null,
+      accumulatedMs: 0,
+      resumedAt: null,
+      isOffRoute: false,
+    });
+  },
+
+  addPoint: (point) => {
+    if (get().status !== 'running') return;
+    set((state) => ({ track: [...state.track, point] }));
+  },
+
+  setOffRoute: (off) => set({ isOffRoute: off }),
+
+  getDurationSeconds: () => {
+    const { status, accumulatedMs, resumedAt } = get();
+    if (status === 'idle') return 0;
+    const live = status === 'running' && resumedAt ? Date.now() - resumedAt : 0;
+    return Math.floor((accumulatedMs + live) / 1000);
+  },
+}));
