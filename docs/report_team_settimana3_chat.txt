@@ -1,0 +1,102 @@
+🏃 HIKO — Aggiornamento fine Settimana 3
+📅 4 maggio 2026 | Da: Full-stack / DevOps
+
+━━━━━━━━━━━━━━━━━━━━
+📊 COME SIAMO MESSI
+━━━━━━━━━━━━━━━━━━━━
+
+La parte core dell'app funziona: mappa, tracking GPS in tempo reale, avviso fuori percorso, riepilogo corsa. FE1 e FS hanno chiuso tutti i loro task.
+
+Il problema: siamo a 11 giorni dalla deadline e 3 ruoli su 5 non hanno ancora consegnato nulla. Le pagine UI sono vuote, il database non è nel repo, i grafici non esistono.
+
+Se non cambia qualcosa entro mercoledì, la Settimana 4 parte già in ritardo.
+
+━━━━━━━━━━━━━━━━━━━━
+✅ COMPLETATO QUESTA SETTIMANA
+━━━━━━━━━━━━━━━━━━━━
+
+FE1 (Cristian)
+→ Tracking GPS live con filtro rumore
+→ Schermata corsa attiva: mappa, timer, stats, avviso fuori percorso, riepilogo
+→ Calcoli Turf.js: deviazione, progresso %, passo, velocità
+
+FS (DevOps)
+→ App installabile come PWA, tile mappa cached offline 30 giorni
+→ Hook useRoutes e useRuns pronti per FE2
+→ Store Zustand aggiornato
+→ Layout mobile corretto (safe area iPhone, bottoni accessibili)
+→ Mappa ottimizzata, nessun lag durante il GPS
+→ 6 bug di integrazione risolti, build e lint puliti
+
+━━━━━━━━━━━━━━━━━━━━
+❌ COSA MANCA
+━━━━━━━━━━━━━━━━━━━━
+
+→ Login e registrazione non funzionano
+→ Schema database non è nel repo
+→ Lista percorsi, profilo, storico corse sono pagine vuote
+→ Nessun componente grafico per le statistiche
+
+━━━━━━━━━━━━━━━━━━━━
+📌 AZIONI RICHIESTE
+━━━━━━━━━━━━━━━━━━━━
+
+👤 FE1 (Cristian)
+
+1️⃣ Aggiungi un tracciato ai percorsi mock in useFetchPercorsi.ts — i 6 mock hanno path null e la mappa della corsa è vuota. Basta una linea retta tra partenza e arrivo in GeoJSON. Chiedi a FS se non sai come.
+
+2️⃣ Testa il flusso completo su telefono appena BE carica le tabelle: apri percorso → corsa → cammina → salva.
+
+3️⃣ Preparati per la Settimana 4: dovrai integrare le sfide nella schermata corsa attiva.
+
+---
+
+👤 FE2
+
+1️⃣ PRIORITÀ ASSOLUTA: implementa Login e Register con Supabase Auth (src/pages/Login.tsx e Register.tsx). Senza questo nessuno accede all'app. Il client Supabase è già pronto.
+
+2️⃣ Lista percorsi (src/pages/Routes.tsx): l'hook useFetchPercorsi è già pronto, importalo e mostra i dati. Stima: 1-2 ore.
+
+3️⃣ Storico corse (src/pages/RunHistory.tsx): l'hook useRuns(userId) è già pronto in src/hooks/index.ts. Lista semplice, niente grafici per ora.
+
+---
+
+👤 BE
+
+1️⃣ URGENTE: metti i file SQL delle migration in supabase/migrations/ (almeno profiles, routes, runs). Se Supabase va in reset o qualcuno clona il repo, perdiamo tutto.
+
+2️⃣ Confermaci subito: le tabelle esistono già su Supabase Cloud? Sì o no. Il codice FE è pronto, blocca solo questo.
+
+3️⃣ Carica 2-3 percorsi reali nella tabella routes con il tracciato GPS (campo path come GeoJSON). Serve per testare la corsa su dati veri.
+
+---
+
+👤 UX
+
+1️⃣ Definisci colori e bottoni base come variabili in src/index.css — senza questo FE2 usa stili a caso che poi dobbiamo rifare.
+
+2️⃣ Componente grafico per le statistiche — anche un grafico a barre semplice per le distanze settimanali. Serve per Settimana 4.
+
+3️⃣ Dai un'occhiata al design su mobile 375px (iPhone SE) e comunica al team le linee guida prima che FE2 implementi le pagine.
+
+━━━━━━━━━━━━━━━━━━━━
+🗓 SETTIMANA 4 — ANTEPRIMA
+━━━━━━━━━━━━━━━━━━━━
+
+BE → Schema sfide nel DB + API lista/accetta/completa sfida + calcolo punteggio
+FE1 → Sfide nella schermata corsa + schermata riepilogo post-corsa
+FE2 → Schermata sfide (lista + filtri) + integrazione nel profilo
+FS → Test E2E flusso completo + gestione errori
+UX → Badge, barra progresso punteggio, animazione completamento sfida
+
+⚠️ Questi task partono dal presupposto che Login, DB e Lista percorsi siano funzionanti. Se arriviamo a lunedì con quei blocchi ancora aperti, slittiamo.
+
+━━━━━━━━━━━━━━━━━━━━
+⏰ DATE DA RICORDARE
+━━━━━━━━━━━━━━━━━━━━
+
+🔒 Feature freeze: 12 maggio (da lì solo bug fix)
+🏁 Checkpoint finale: 15 maggio
+☀️ Daily standup ogni mattina: cosa ho fatto / cosa faccio / ho blocchi?
+
+Piano completo su Hiko_GanttDiagram.html
