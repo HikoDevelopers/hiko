@@ -183,3 +183,53 @@ When asked to produce a progress report (SAL), do the following:
 `DB schema` → `Routes API` → `GPS tracking` → `Save run API` → `Challenges API` → `E2E testing` → `Production deploy`
 
 If any node in this chain is delayed, the entire timeline slips.
+
+---
+
+## Current Status
+
+**Last updated:** 4 May 2026 — end of Week 3
+
+### FS tasks completed (Weeks 1–3)
+
+- **Week 1**: project setup (Vite + React + TS), Supabase + GitHub + Vercel config, PWA manifest + service worker baseline
+- **Week 3**:
+  - PWA: `vite-plugin-pwa` fully configured — OSM tiles CacheFirst 30 days / 500 entries, `theme_color #7F77DD`, SVG icon placeholders in `public/icons/`, Apple PWA meta tags, `viewport-fit=cover`
+  - TanStack Query: `useRoutes` and `useRuns` hooks with distinct queryKeys (`['routes','all']`, `['runs', userId]`), barrel export at `src/hooks/index.ts`; `QueryProvider` correctly wrapping Router
+  - Zustand stores: `useUserStore` — added `clearUser()`; `useRunStore` — added `currentRouteId`, `gpsTrack: number[][]`, `pauseCycles`, `addPosition()`; `pauseRun` increments `pauseCycles`; `addPoint` syncs `gpsTrack`
+  - Responsive / mobile: `env(safe-area-inset-bottom)` on bottom nav, `min-h-[44px]` on NavLinks, `<main pb-20>` wrapper to prevent content hidden under fixed nav, `touch-action: pan-y` on map containers
+  - Map performance: `ActiveRunMap` wrapped in `React.memo`, `routeLatLng`/`userLatLng` in `useMemo`
+
+### Integration fixes applied 4 May 2026
+
+| File | Fix |
+|------|-----|
+| `src/lib/saveRun.ts` | `tracciato_gps` now saves as GeoJSON (was WKT — incompatible with `Json` column type) |
+| `src/lib/turfHelpers.ts` | Null guard on `routePath` in `deviationFromRoute` and `progressPercent` — safe with mock routes where `path: null` |
+| `src/components/ActiveRunMap.tsx` | Null guard on `route.path` and `route.punto_partenza`; Milano fallback coordinates |
+| `src/App.tsx` | Guard on `route.path` before rendering `ActiveRun` — shows "Percorso non disponibile" page if path is null; added `pb-20` content wrapper |
+| `src/hooks/useRoutes.ts` | queryKey changed from `['routes']` to `['routes','all']` to avoid cache collision with `useFetchPercorsi` |
+| `src/hooks/useGeolocation.ts` | Added `eslint-disable-next-line react-hooks/set-state-in-effect` on auto-start effect — legitimate GPS watch pattern, not a cascading render |
+
+### Build status
+
+- `npm run lint` — ✅ 0 errors
+- `npm run build` — ✅ 0 TypeScript errors, `sw.js` + `manifest.webmanifest` generated
+- Chunk size warning on the single JS bundle (Leaflet + Turf.js, ~643 KB) — expected, not blocking
+
+### Reports
+
+- [`docs/SAL_settimana3_verifica.md`](docs/SAL_settimana3_verifica.md) — technical end-of-week-3 status report (per-role task table, integration matrix, critical path)
+- [`docs/report_team_settimana3.md`](docs/report_team_settimana3.md) — team-facing update (plain language, action items per role)
+
+### Week 4 starts 5 May — what's opening
+
+| Role | First tasks |
+|------|------------|
+| BE | DB schema for challenges + scores; challenges API (list, accept, complete); score/level logic |
+| FE1 | Challenge integration in active run screen; post-run summary screen |
+| FE2 | Challenges screen (list + filters) — **blocked until Login/Register and Routes list are implemented** |
+| FS | E2E testing full run flow; error handling + loading states |
+| UX | Badge component; score progress bar; challenge completion animation |
+
+**Blockers entering Week 4:** BE migrations not committed; FE2 Login/Register not implemented; mock routes have `path: null` (FE1 fix pending).
