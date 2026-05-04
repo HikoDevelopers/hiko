@@ -12,6 +12,7 @@ interface UserState {
   setProfile: (profile: Profile | null) => void
   setLoading: (loading: boolean) => void
   reset: () => void
+  clearUser: () => void
 }
 
 export const useUserStore = create<UserState>((set) => ({
@@ -24,4 +25,5 @@ export const useUserStore = create<UserState>((set) => ({
   setProfile: (profile) => set({ profile }),
   setLoading: (isLoading) => set({ isLoading }),
   reset: () => set({ user: null, session: null, profile: null, isLoading: false }),
+  clearUser: () => set({ user: null, session: null, profile: null, isLoading: false }),
 }))

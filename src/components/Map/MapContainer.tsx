@@ -16,7 +16,7 @@ export default function MapContainer({
   children,
 }: MapContainerProps) {
   return (
-    <div className={styles.mapWrapper}>
+    <div className={styles.mapWrapper} style={{ touchAction: 'pan-y' }}>
       <LeafletMapContainer
         center={center}
         zoom={zoom}

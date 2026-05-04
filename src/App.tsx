@@ -66,28 +66,31 @@ function AppLayout() {
       </Routes>
 
       {user && (
-        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <nav
+          className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        >
           <div className="flex justify-around items-center h-16 max-w-lg mx-auto">
             <NavLink to="/" className={({ isActive }) =>
-              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+              `flex flex-col items-center justify-center text-xs min-h-[44px] ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
             }>
               <span className="text-xl mb-0.5">🗺️</span>
               Mappa
             </NavLink>
             <NavLink to="/percorsi" className={({ isActive }) =>
-              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+              `flex flex-col items-center justify-center text-xs min-h-[44px] ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
             }>
               <span className="text-xl mb-0.5">🏃</span>
               Percorsi
             </NavLink>
             <NavLink to="/sfide" className={({ isActive }) =>
-              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+              `flex flex-col items-center justify-center text-xs min-h-[44px] ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
             }>
               <span className="text-xl mb-0.5">🏆</span>
               Sfide
             </NavLink>
             <NavLink to="/profilo" className={({ isActive }) =>
-              `flex flex-col items-center text-xs ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
+              `flex flex-col items-center justify-center text-xs min-h-[44px] ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-400'}`
             }>
               <span className="text-xl mb-0.5">👤</span>
               Profilo

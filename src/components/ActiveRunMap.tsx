@@ -5,7 +5,7 @@
 //
 // Stack: react-leaflet + Leaflet + OpenStreetMap (cfr. Documentazione § 4).
 
-import { useEffect } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -38,17 +38,21 @@ function FollowUser({ position }: { position: GpsPoint | null }) {
   return null;
 }
 
-export function ActiveRunMap({
+export const ActiveRunMap = memo(function ActiveRunMap({
   route,
   userPosition,
   userTrack,
   isOffRoute,
 }: ActiveRunMapProps) {
   // Conversione da [lng, lat] (PostGIS / GeoJSON) a [lat, lng] (Leaflet)
-  const routeLatLng: LatLngExpression[] = route.path.coordinates.map(
-    ([lng, lat]) => [lat, lng]
+  const routeLatLng = useMemo<LatLngExpression[]>(
+    () => route.path.coordinates.map(([lng, lat]) => [lat, lng]),
+    [route.path],
   );
-  const userLatLng: LatLngExpression[] = userTrack.map((p) => [p.lat, p.lng]);
+  const userLatLng = useMemo<LatLngExpression[]>(
+    () => userTrack.map((p) => [p.lat, p.lng]),
+    [userTrack],
+  );
 
   // Punto iniziale per il primo render: punto di partenza del percorso.
   const startCoord = route.punto_partenza.coordinates;
@@ -60,6 +64,7 @@ export function ActiveRunMap({
       zoom={16}
       scrollWheelZoom={false}
       className="h-full w-full rounded-2xl"
+      style={{ touchAction: 'pan-y' }}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -103,4 +108,4 @@ export function ActiveRunMap({
       )}
     </MapContainer>
   );
-}
+})

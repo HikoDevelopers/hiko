@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Hiko — Il tuo assistente per la corsa',
         short_name: 'Hiko',
         description: 'Percorsi, sfide e community per runner',
-        theme_color: '#1a1a1a',
+        theme_color: '#7F77DD',
         background_color: '#FAFAF8',
         display: 'standalone',
         orientation: 'portrait',
@@ -22,17 +22,17 @@ export default defineConfig({
         start_url: '/',
         icons: [
           {
-            src: 'pwa-192x192.png',
+            src: '/icons/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: 'pwa-512x512.png',
+            src: '/icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
           },
           {
-            src: 'pwa-512x512.png',
+            src: '/icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable',
