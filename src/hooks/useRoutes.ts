@@ -6,7 +6,7 @@ type RouteRow = Database['public']['Tables']['routes']['Row']
 
 export function useRoutes() {
   return useQuery<RouteRow[]>({
-    queryKey: ['routes'],
+    queryKey: ['routes', 'all'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('routes')

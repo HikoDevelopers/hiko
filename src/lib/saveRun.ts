@@ -46,7 +46,6 @@ export interface SaveRunPayload {
 
 export async function saveRun(payload: SaveRunPayload): Promise<Run> {
   const { track, durata, distanza_effettiva, ...rest } = payload;
-  const wkt = trackToWkt(track);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error } = await (supabase as any)
@@ -55,8 +54,7 @@ export async function saveRun(payload: SaveRunPayload): Promise<Run> {
       ...rest,
       durata_secondi: durata,
       distanza_effettiva_km: distanza_effettiva,
-      // PostGIS converte automaticamente WKT in geography
-      tracciato_gps: wkt,
+      tracciato_gps: trackToGeoJson(track),
     })
     .select()
     .single();

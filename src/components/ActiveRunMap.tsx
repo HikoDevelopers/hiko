@@ -46,7 +46,7 @@ export const ActiveRunMap = memo(function ActiveRunMap({
 }: ActiveRunMapProps) {
   // Conversione da [lng, lat] (PostGIS / GeoJSON) a [lat, lng] (Leaflet)
   const routeLatLng = useMemo<LatLngExpression[]>(
-    () => route.path.coordinates.map(([lng, lat]) => [lat, lng]),
+    () => (route.path?.coordinates ?? []).map(([lng, lat]) => [lat, lng]),
     [route.path],
   );
   const userLatLng = useMemo<LatLngExpression[]>(
@@ -55,8 +55,9 @@ export const ActiveRunMap = memo(function ActiveRunMap({
   );
 
   // Punto iniziale per il primo render: punto di partenza del percorso.
-  const startCoord = route.punto_partenza.coordinates;
-  const initialCenter: LatLngExpression = [startCoord[1], startCoord[0]];
+  // Fallback a Milano se il punto di partenza non è disponibile.
+  const startCoords = route.punto_partenza?.coordinates ?? [9.19, 45.4642];
+  const initialCenter: LatLngExpression = [startCoords[1], startCoords[0]];
 
   return (
     <MapContainer

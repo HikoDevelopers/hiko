@@ -56,9 +56,12 @@ export interface DeviationResult {
  */
 export function deviationFromRoute(
   user: GpsPoint,
-  routePath: RoutePath,
+  routePath: RoutePath | null | undefined,
   thresholdMeters: number = OFF_ROUTE_THRESHOLD_M
 ): DeviationResult {
+  if (!routePath?.coordinates?.length) {
+    return { distanceMeters: 0, isOffRoute: false, nearestPoint: [user.lng, user.lat] };
+  }
   const route = lineString(routePath.coordinates);
   const userPoint = point([user.lng, user.lat]);
   const nearest = nearestPointOnLine(route, userPoint, { units: 'meters' });
@@ -82,8 +85,9 @@ export function deviationFromRoute(
  */
 export function progressPercent(
   user: GpsPoint,
-  routePath: RoutePath
+  routePath: RoutePath | null | undefined
 ): number {
+  if (!routePath?.coordinates?.length) return 0;
   const totalKm = routeLengthKm(routePath);
   if (totalKm === 0) return 0;
   const route = lineString(routePath.coordinates);

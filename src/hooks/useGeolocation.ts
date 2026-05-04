@@ -171,9 +171,9 @@ export function useGeolocation(
 
   // Avvio automatico se enabled = true.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- avvio GPS in risposta a prop esterna, non loop cascata
     if (enabled) start();
     return () => stop();
-    // start/stop sono memoizzati con useCallback
   }, [enabled, start, stop]);
 
   return { position, error, permission, isWatching, track, start, stop, reset };

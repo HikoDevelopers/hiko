@@ -30,6 +30,22 @@ function ActiveRunPage() {
     )
   }
 
+  if (!route.path) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen gap-3 p-6 text-center">
+        <p className="text-gray-700 font-medium">Percorso non disponibile</p>
+        <p className="text-sm text-gray-400">Il tracciato GPS di questo percorso non è ancora stato caricato.</p>
+        <button
+          type="button"
+          className="mt-2 px-4 py-2 rounded-lg bg-gray-900 text-white text-sm min-h-[44px]"
+          onClick={() => navigate('/')}
+        >
+          Torna alla mappa
+        </button>
+      </div>
+    )
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return <ActiveRun route={route as any} userId={user.id} onFinish={() => navigate('/')} />
 }
@@ -47,6 +63,7 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
+      <main className={user ? 'pb-20' : ''}>
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
         <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
@@ -64,6 +81,7 @@ function AppLayout() {
         <Route path="/map" element={<MapPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </main>
 
       {user && (
         <nav
