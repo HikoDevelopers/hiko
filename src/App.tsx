@@ -10,6 +10,7 @@ import Register from '@/pages/Register'
 import RoutesPage from '@/pages/Routes'
 import RouteDetail from '@/pages/RouteDetail'
 import ActiveRun from '@/pages/ActiveRun'
+import PostRunSummary from '@/pages/PostRunSummary'
 import Challenges from '@/pages/Challenges'
 import Profile from '@/pages/Profile'
 import RunHistory from '@/pages/RunHistory'
@@ -76,6 +77,7 @@ function AppLayout() {
           <Route path="/sfide" element={<Challenges />} />
           <Route path="/profilo" element={<Profile />} />
           <Route path="/storico" element={<RunHistory />} />
+          <Route path="/riepilogo" element={<PostRunSummary />} />
         </Route>
 
         <Route path="/map" element={<MapPage />} />
